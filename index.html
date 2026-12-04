@@ -67,7 +67,7 @@ h1{font-size:44px;font-weight:900;letter-spacing:-.03em;line-height:1.02;margin-
 canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
 .phones{margin:4px 0 0;padding:10px 14px;border-radius:14px;background:rgba(254,218,117,.14);border:1px solid rgba(254,218,117,.5);
  font-size:15px;font-weight:700;max-width:360px}
-.tune{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.tune{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:0}
 .phase{font-size:26px;font-weight:900;letter-spacing:-.01em}
 .sub{font-size:14px;opacity:.65;min-height:20px}
 .ear{position:relative;width:min(70vw,280px);aspect-ratio:1;display:grid;place-items:center;margin:10px 0}
@@ -83,6 +83,15 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
 .knob .cap:after{content:"";position:absolute;left:50%;top:8%;width:12px;height:22%;margin-left:-6px;border-radius:6px;
  background:linear-gradient(#feda75,#d62976);box-shadow:0 0 18px rgba(214,41,118,.8)}
 .knob .hz{position:absolute;inset:0;display:grid;place-items:center;font:800 26px ui-monospace,"SF Mono",Menlo,monospace;pointer-events:none}
+.slide{position:relative;flex:1;width:100%;border-radius:24px;overflow:hidden;touch-action:none;margin:8px 0;
+ background:linear-gradient(180deg,hsl(var(--h),85%,55%) 0%,hsl(calc(var(--h) + 40),80%,32%) 55%,#0d0818 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);--h:280;transition:background .1s}
+.slide .lines{position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.12) 0 1px,transparent 1px 22px);opacity:.6}
+.slide .handle{position:absolute;left:0;right:0;height:0;border-top:3px solid #fff;box-shadow:0 0 22px rgba(255,255,255,.9)}
+.slide .handle span{position:absolute;right:14px;top:-44px;font:800 30px ui-monospace,"SF Mono",Menlo,monospace;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.slide .handle:before{content:"";position:absolute;left:14px;top:-11px;width:20px;height:20px;border-radius:50%;background:#fff}
+.slide .arrows{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:700;opacity:.7;letter-spacing:.08em}
+.slide .up{top:12px}.slide .down{bottom:12px}
 .res{display:flex;gap:10px;width:100%;max-width:360px}
 .res div{flex:1;background:rgba(255,255,255,.08);border-radius:14px;padding:10px;font-size:13px;opacity:.9}
 .res b{display:block;font:800 20px ui-monospace,"SF Mono",Menlo,monospace;margin-top:2px}
@@ -110,11 +119,12 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
 </section>
 
 <section class="screen" id="tune">
-  <div class="bar"><div class="t"><span>🎛️ Afinado</span><small id="tround">Tono 1 de 5</small></div><div class="clock" id="tscore">0.00</div></div>
+  <div class="bar"><div class="t"><span>🎧 Afinado</span><small id="tround">Tono 1 de 5</small></div><div class="clock" id="tscore">0.00</div></div>
   <div class="tune">
     <div class="phase" id="tphase">Escucha…</div><div class="sub" id="tsub">memoriza este tono</div>
     <div class="ear on" id="ear"><i></i><i></i><i></i><b>🎧</b></div>
-    <div class="knob" id="knob" style="display:none"><div class="ticks"></div><div class="cap" id="cap"></div><div class="hz" id="hz"></div></div>
+    <div class="slide" id="knob" style="display:none"><div class="lines"></div><div class="arrows up">▲ MÁS AGUDO</div>
+      <div class="arrows down">▼ MÁS GRAVE</div><div class="handle" id="cap"><span id="hz"></span></div></div>
     <div class="res" id="tres" style="display:none"><div>Tono<b id="rt"></b></div><div>El tuyo<b id="rg"></b></div><div>Puntos<b id="rp" class="grad"></b></div></div>
   </div>
   <button class="btn" id="tbtn" style="align-self:center;visibility:hidden">Listo</button>
@@ -151,7 +161,7 @@ var KINDS={
  coronas:{name:"Coronas",emoji:"👑",rules:[["👑","Una corona en cada fila, cada columna y cada zona de color."],["🚫","Dos coronas nunca se tocan, ni en diagonal."],["👆","Toca una vez para ✕ y otra para 👑."]]},
  binario:{name:"Sol y luna",emoji:"🌗",rules:[["☀️","Llena la grilla con soles y lunas."],["⚖️","Cada fila y columna: mitad soles, mitad lunas."],["🚫","Nunca tres iguales seguidos."]]},
  camino:{name:"Camino",emoji:"🐍",rules:[["✍️","Arrastra desde el 1 y dibuja un solo trazo."],["🔢","Pasa por los números en orden."],["🧱","Llena todas las casillas y termina en el último número."]]},
- afinado:{name:"Afinado",emoji:"🎛️",rules:[["👂","Suena un tono unos segundos: memorízalo."],["🎛️","Gira la perilla hasta volver a ese tono y toca Listo."],["🎯","5 tonos, hasta 10 puntos cada uno según lo cerca que quedes."]]},
+ afinado:{name:"Afinado",emoji:"🎧",rules:[["👂","Suena un tono unos segundos: memorízalo."],["↕️","Desliza hacia arriba (más agudo) o abajo (más grave) hasta volver a ese tono y toca Listo."],["🎯","5 tonos, hasta 10 puntos cada uno según lo cerca que quedes."]]},
  sudoku:{name:"Sudoku 6×6",emoji:"🔢",rules:[["🔢","Del 1 al 6 en cada fila y columna, sin repetir."],["🧱","Tampoco se repiten dentro de cada bloque de 2×3."],["👆","Toca una casilla y elige el número."]]}};
 var K=KINDS[D.k], N=D.n, NN=N*N;
 if(!K){show("oops");return}
@@ -195,25 +205,27 @@ if(D.k==="afinado"){
   var level=function(on,f){var t=ctx.currentTime;if(f)osc.frequency.setTargetAtTime(f,t,.015);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(on?.28:0,t,on?.03:.06)};
   var pos=.5,dragging=false,lastA=null,btnMode="";
   var knob=$("knob");
-  var setPos=function(p){pos=Math.max(0,Math.min(1,p));$("cap").style.transform="rotate("+(pos*1080-540)+"deg)";$("hz").textContent=Math.round(hzOf(pos))+" Hz";if(dragging)level(true,hzOf(pos))};
-  var angle=function(e){var r=knob.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
-  knob.addEventListener("pointerdown",function(e){if(btnMode!=="guess")return;e.preventDefault();dragging=true;lastA=angle(e);knob.setPointerCapture(e.pointerId);level(true,hzOf(pos))});
-  knob.addEventListener("pointermove",function(e){if(!dragging)return;var a=angle(e),d=a-lastA;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;lastA=a;
-    var before=Math.round(pos*60);setPos(pos+d/(2*Math.PI)/3);if(Math.round(pos*60)!==before)haptic()});
+  var setPos=function(p){pos=Math.max(0,Math.min(1,p));var h=knob.clientHeight||400;
+    $("cap").style.top=Math.round((1-pos)*(h-60)+30)+"px";knob.style.setProperty("--h",Math.round(260-pos*230));
+    $("hz").textContent=Math.round(hzOf(pos))+" Hz";if(dragging)level(true,hzOf(pos))};
+  // se arrastra en cualquier parte: hacia arriba sube el tono, hacia abajo lo baja (todo el alto = todo el rango)
+  knob.addEventListener("pointerdown",function(e){if(btnMode!=="guess")return;e.preventDefault();dragging=true;lastA=e.clientY;knob.setPointerCapture(e.pointerId);level(true,hzOf(pos))});
+  knob.addEventListener("pointermove",function(e){if(!dragging)return;e.preventDefault();var d=lastA-e.clientY;lastA=e.clientY;
+    var before=Math.round(pos*60);setPos(pos+d/(knob.clientHeight||400));if(Math.round(pos*60)!==before)haptic()});
   var stop=function(){if(dragging){dragging=false;level(false)}};
   knob.addEventListener("pointerup",stop);knob.addEventListener("pointercancel",stop);
   var listen=function(){var i=S.r;$("tround").textContent="Tono "+(i+1)+" de "+T.length;$("tscore").textContent=total().toFixed(2);
-    $("tphase").textContent="Escucha…";$("tsub").textContent="memoriza este tono";$("ear").style.display="";$("ear").classList.add("on");
+    $("tphase").parentNode.style.justifyContent="";$("tphase").textContent="Escucha…";$("tsub").textContent="memoriza este tono";$("ear").style.display="";$("ear").classList.add("on");
     knob.style.display="none";$("tres").style.display="none";$("tbtn").style.visibility="hidden";btnMode="";
     setTimeout(function(){level(true,T[i]);setTimeout(function(){level(false);$("ear").classList.remove("on");setTimeout(guess,500)},2600)},700)};
-  var guess=function(){$("tphase").textContent="Ahora encuéntralo";$("tsub").textContent="gira la perilla (suena mientras la mueves)";
-    $("ear").style.display="none";knob.style.display="";btnMode="guess";
+  var guess=function(){$("tphase").textContent="Ahora encuéntralo";$("tsub").textContent="desliza hacia arriba o abajo (suena mientras lo mueves)";
+    $("ear").style.display="none";knob.style.display="";btnMode="guess";$("tphase").parentNode.style.justifyContent="flex-start";
     var start=Math.random();var tp=Math.log(T[S.r]/LO)/Math.log(HI/LO);if(Math.abs(start-tp)<.15)start=(tp+.5)%1;setPos(start);
     $("tbtn").textContent="Listo";$("tbtn").style.visibility="visible"};
   var reveal=function(){var i=S.r,g=Math.round(hzOf(pos)*100)/100,p=pts(T[i],g);S.g[i]=g;S.r=i+1;persist();btnMode="next";
     var c=Math.round(1200*Math.log2(g/T[i]));$("tphase").innerHTML='<span class="spark grad">+'+p.toFixed(2)+"</span>";
     $("tsub").textContent=Math.abs(c)<15?"¡Clavado! 🎯":Math.abs(c)<60?"Muy cerca 👌":(c>0?"Te pasaste un poco ⬆️":"Te quedaste corto ⬇️")+" ("+(c>0?"+":"")+c+" cents)";
-    haptic(p>=7?"ok":"bad");knob.style.display="none";$("tres").style.display="";
+    haptic(p>=7?"ok":"bad");knob.style.display="none";$("tphase").parentNode.style.justifyContent="";$("tres").style.display="";
     $("rt").textContent=Math.round(T[i])+" Hz";$("rg").textContent=Math.round(g)+" Hz";$("rp").textContent=p.toFixed(2);
     $("tscore").textContent=total().toFixed(2);
     level(true,T[i]);setTimeout(function(){level(true,g)},700);setTimeout(function(){level(false)},1400);
