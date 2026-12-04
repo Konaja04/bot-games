@@ -161,8 +161,13 @@ $("date").textContent="Reto del día · "+DAYS[day.getDay()]+" "+day.getDate()+"
 $("emoji").textContent=K.emoji;$("name").textContent=K.name;$("gtitle").textContent=K.emoji+" "+K.name;
 $("gsub").textContent=N+"×"+N+" · el mismo para los tres";
 $("hello").innerHTML=(me?"Hola, <b>"+esc(me[1])+"</b>. ":"")+"El mismo acertijo para los tres. Gana el más rápido.";
-$("rules").innerHTML=K.rules.map(function(r){return'<div class="rule"><b>'+r[0]+"</b><div>"+esc(r[1])+"</div></div>"}).join("")+
-  (D.k==="afinado"?'<div class="phones">🎧 Ponte audífonos de preferencia y quita el modo silencio 🔔</div>':"");
+$("rules").innerHTML=K.rules.map(function(r){return'<div class="rule"><b>'+r[0]+"</b><div>"+esc(r[1])+"</div></div>"}).join("");
+if(D.k==="afinado")$("rules").insertAdjacentHTML("afterend",'<div class="phones" style="margin-bottom:18px">🎧 Ponte audífonos de preferencia y quita el modo silencio 🔔</div>');
+if(!D.f){  // ya lo jugó antes: las instrucciones, plegadas
+  var rl=$("rules");rl.style.display="none";var tg2=document.createElement("button");tg2.className="tool";tg2.style.margin="18px 0";
+  tg2.textContent="¿Cómo se juega? ▾";tg2.onclick=function(){rl.style.display="";tg2.style.display="none"};rl.parentNode.insertBefore(tg2,rl);
+}else{var nw=document.createElement("div");nw.className="kick";nw.style.cssText="margin-top:14px;color:#feda75;opacity:1";
+  nw.textContent="🆕 Primera vez · así se juega";$("rules").parentNode.insertBefore(nw,$("rules"))}
 if(D.k==="afinado"){$("hello").innerHTML=(me?"Hola, <b>"+esc(me[1])+"</b>. ":"")+"Los mismos 5 tonos para los tres. Gana el mejor oído.";
   $("start").textContent="Empezar 🎧";$("start").nextElementSibling.textContent="Sin reloj: tómate tu tiempo · solo cuenta tu primera partida"}
 
