@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <!-- Reto del día de FitiaIOSBot: un acertijo de lógica distinto cada día, gana el más rápido. Página fija y sin datos:
-     el acertijo llega en el fragmento (#…) de la dirección, que el navegador nunca manda a ningún servidor, y la
+     el acertijo llega en la dirección (?r=…, solo el tablero: nada privado) y la
      solución y el tiempo vuelven al bot por Telegram (WebApp.sendData), que los comprueba.
      Fuente: FitiaIOSBot/game/index.html; se publica tal cual en GitHub Pages. -->
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="referrer" content="no-referrer">
 <title>Reto del día</title>
+<script>/* antes de que el SDK de Telegram toque la dirección */window.__reto=(new URLSearchParams(location.search).get("r")||
+  (location.hash.slice(1).split("&").filter(function(x){return x&&x.indexOf("=")<0})[0])||"");</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -141,7 +143,7 @@ function decode(h){h=h.replace(/-/g,"+").replace(/_/g,"/");while(h.length%4)h+="
   var bin=atob(h),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   return JSON.parse(new TextDecoder().decode(bytes))}
 function fmt(ms){var s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
-var D;try{D=decode(location.hash.slice(1))}catch(e){D=null}
+var D;try{D=decode(window.__reto)}catch(e){D=null}
 if(TG){TG.ready();TG.expand();try{TG.setHeaderColor("#140a26");TG.setBackgroundColor("#07040d");TG.disableVerticalSwipes()}catch(e){}}
 if(!D||!D.k||!D.n){show("oops");return}
 
