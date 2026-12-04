@@ -194,7 +194,7 @@ if(!D.f){  // ya lo jugó antes: las instrucciones, plegadas
 if(D.k==="afinado"){$("hello").innerHTML=(me?"Hola, <b>"+esc(me[1])+"</b>. ":"")+"Los mismos 5 tonos para los tres. Gana el mejor oído.";
   $("start").textContent="Empezar 🎧";$("start").nextElementSibling.textContent="Sin reloj: tómate tu tiempo · solo cuenta tu primera partida"}
 
-var KEY="reto-"+D.d+"-"+D.me, S={};
+var KEY="reto-"+D.d+"-"+D.me+(D.v?"-"+D.v:""), S={};  // v: cada envío empieza limpio
 try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var undoStack=[], ticking=null;
