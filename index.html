@@ -95,7 +95,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
 #tune .tunetop{position:absolute;top:calc(env(safe-area-inset-top) + 20px);left:22px;right:22px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
 .tround{font:600 17px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;padding-top:10px}
 .tbig{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
-.tbig b{font-size:108px;font-weight:800;letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums}
+.tbig b{font-size:min(108px,26vw);font-weight:800;letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums}
 .tbig span{font-size:17px;font-weight:600;margin-top:10px}
 .tpad{position:absolute;inset:0;z-index:1;touch-action:none}
 .tbottom{position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
@@ -239,7 +239,8 @@ if(D.k==="afinado"){
 
   var pos=.5,dragging=false,lastY=0,btnMode="",timer=null;
   var knob=$("knob");
-  var setPos=function(p){pos=Math.max(0,Math.min(1,p));view=pos;if(dragging)level(true,hzOf(pos))};
+  var setPos=function(p){pos=Math.max(0,Math.min(1,p));view=pos;if(dragging)level(true,hzOf(pos));
+    if(btnMode==="guess")big(Math.round(hzOf(pos)),"Hz · tu tono")};
   knob.addEventListener("pointerdown",function(e){if(btnMode!=="guess")return;e.preventDefault();dragging=true;lastY=e.clientY;knob.setPointerCapture(e.pointerId);level(true,hzOf(pos))});
   knob.addEventListener("pointermove",function(e){if(!dragging)return;e.preventDefault();var d=lastY-e.clientY;lastY=e.clientY;
     scroll+=d;var before=Math.round(pos*60);setPos(pos+d/(knob.clientHeight||600)*1.1);if(Math.round(pos*60)!==before)haptic()});
@@ -251,7 +252,7 @@ if(D.k==="afinado"){
     view=posOf(T[i]);var left=3;big(left,"segundos para memorizar");
     setTimeout(function(){level(true,T[i]);clearInterval(timer);
       timer=setInterval(function(){left--;if(left>0){big(left,"segundos para memorizar");haptic()}else{clearInterval(timer);level(false);guess()}},1000)},600)};
-  var guess=function(){btnMode="guess";big("↕","encuéntralo");
+  var guess=function(){btnMode="guess";
     $("tsub").textContent="desliza arriba (agudo) o abajo (grave) · suena mientras lo mueves";
     var start=Math.random();var tp=posOf(T[S.r]);if(Math.abs(start-tp)<.15)start=(tp+.5)%1;setPos(start);
     $("tbtn").textContent="Listo";$("tbtn").style.visibility="visible"};
