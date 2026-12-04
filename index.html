@@ -92,6 +92,19 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
 .slide .handle:before{content:"";position:absolute;left:14px;top:-11px;width:20px;height:20px;border-radius:50%;background:#fff}
 .slide .arrows{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:700;opacity:.7;letter-spacing:.08em}
 .slide .up{top:12px}.slide .down{bottom:12px}
+#tune .tunetop{position:absolute;top:calc(env(safe-area-inset-top) + 20px);left:22px;right:22px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.tround{font:600 17px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;padding-top:10px}
+.tbig{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.tbig b{font-size:108px;font-weight:800;letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums}
+.tbig span{font-size:17px;font-weight:600;margin-top:10px}
+.tpad{position:absolute;inset:0;z-index:1;touch-action:none}
+.tbottom{position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.tsub{font-size:15px;font-weight:600;opacity:.75;text-align:center;min-height:20px}
+.tres{display:flex;gap:18px;font-size:14px;opacity:.85}.tres b{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:17px;margin-left:4px}
+.tbtn{pointer-events:auto;appearance:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:inherit;
+ font-size:17px;font-weight:800;border-radius:99px;padding:14px 40px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tbtn:active{transform:scale(.96)}
+.tbrand{align-self:flex-start;font-size:14px;font-weight:600;opacity:.4;margin-top:4px}
 .res{display:flex;gap:10px;width:100%;max-width:360px}
 .res div{flex:1;background:rgba(255,255,255,.08);border-radius:14px;padding:10px;font-size:13px;opacity:.9}
 .res b{display:block;font:800 20px ui-monospace,"SF Mono",Menlo,monospace;margin-top:2px}
@@ -118,16 +131,14 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
   <div class="tools"><button class="tool" id="undo">↶ Deshacer</button><button class="tool" id="clear">🗑️ Borrar todo</button></div>
 </section>
 
-<section class="screen" id="tune">
-  <div class="bar"><div class="t"><span>🎧 Afinado</span><small id="tround">Tono 1 de 5</small></div><div class="clock" id="tscore">0.00</div></div>
-  <div class="tune">
-    <div class="phase" id="tphase">Escucha…</div><div class="sub" id="tsub">memoriza este tono</div>
-    <div class="ear on" id="ear"><i></i><i></i><i></i><b>🎧</b></div>
-    <div class="slide" id="knob" style="display:none"><div class="lines"></div><div class="arrows up">▲ MÁS AGUDO</div>
-      <div class="arrows down">▼ MÁS GRAVE</div><div class="handle" id="cap"><span id="hz"></span></div></div>
-    <div class="res" id="tres" style="display:none"><div>Tono<b id="rt"></b></div><div>El tuyo<b id="rg"></b></div><div>Puntos<b id="rp" class="grad"></b></div></div>
-  </div>
-  <button class="btn" id="tbtn" style="align-self:center;visibility:hidden">Listo</button>
+<section class="screen" id="tune" style="padding:0;background:#000">
+  <canvas id="wave" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
+  <div class="tunetop"><div class="tround" id="tround">1 / 5</div>
+    <div class="tbig"><b id="tnum">3</b><span id="tlabel">segundos para memorizar</span></div></div>
+  <div class="tpad" id="knob"></div>
+  <div class="tbottom"><div class="tsub" id="tsub"></div>
+    <div class="tres" id="tres" style="display:none"><span>Tono <b id="rt"></b></span><span>El tuyo <b id="rg"></b></span></div>
+    <button class="tbtn" id="tbtn" style="visibility:hidden">Listo</button><div class="tbrand">🎧 Afinado · Reto del día</div></div>
 </section>
 
 <section class="screen center" id="end">
@@ -161,7 +172,7 @@ var KINDS={
  coronas:{name:"Coronas",emoji:"👑",rules:[["👑","Una corona en cada fila, cada columna y cada zona de color."],["🚫","Dos coronas nunca se tocan, ni en diagonal."],["👆","Toca una vez para ✕ y otra para 👑."]]},
  binario:{name:"Sol y luna",emoji:"🌗",rules:[["☀️","Llena la grilla con soles y lunas."],["⚖️","Cada fila y columna: mitad soles, mitad lunas."],["🚫","Nunca tres iguales seguidos."]]},
  camino:{name:"Camino",emoji:"🐍",rules:[["✍️","Arrastra desde el 1 y dibuja un solo trazo."],["🔢","Pasa por los números en orden."],["🧱","Llena todas las casillas y termina en el último número."]]},
- afinado:{name:"Afinado",emoji:"🎧",rules:[["👂","Suena un tono unos segundos: memorízalo."],["↕️","Desliza hacia arriba (más agudo) o abajo (más grave) hasta volver a ese tono y toca Listo."],["🎯","5 tonos, hasta 10 puntos cada uno según lo cerca que quedes."]]},
+ afinado:{name:"Afinado",emoji:"🎧",rules:[["👂","Suena un tono por 3 segundos: memorízalo."],["↕️","Desliza en cualquier parte: arriba es más agudo y abajo más grave. Vuelve a ese tono y toca Listo."],["🎯","5 tonos, hasta 10 puntos cada uno según lo cerca que quedes."]]},
  sudoku:{name:"Sudoku 6×6",emoji:"🔢",rules:[["🔢","Del 1 al 6 en cada fila y columna, sin repetir."],["🧱","Tampoco se repiten dentro de cada bloque de 2×3."],["👆","Toca una casilla y elige el número."]]}};
 var K=KINDS[D.k], N=D.n, NN=N*N;
 if(!K){show("oops");return}
@@ -195,6 +206,7 @@ if(D.k==="afinado"){
   var pts=function(t,g){var c=1200*Math.abs(Math.log2(g/t));return Math.round(1000*Math.max(0,1-c/600))/100};
   var total=function(){return S.g.reduce(function(a,g,i){return a+pts(T[i],g)},0)};
   var hzOf=function(p){return LO*Math.pow(HI/LO,p)};
+  var posOf=function(f){return Math.log(f/LO)/Math.log(HI/LO)};
   var silentWav=function(){var n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=function(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
     w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
     v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
@@ -202,34 +214,53 @@ if(D.k==="afinado"){
   var unlock=function(){try{var a=new Audio(silentWav());a.loop=true;a.setAttribute("playsinline","");a.play().catch(function(){})}catch(e){}
     ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();
     if(!osc){osc=ctx.createOscillator();amp=ctx.createGain();osc.type="sine";amp.gain.value=0;osc.connect(amp);amp.connect(ctx.destination);osc.start()}};
-  var level=function(on,f){var t=ctx.currentTime;if(f)osc.frequency.setTargetAtTime(f,t,.015);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(on?.28:0,t,on?.03:.06)};
-  var pos=.5,dragging=false,lastA=null,btnMode="";
+  var sounding=false;
+  var level=function(on,f){sounding=on;if(!ctx)return;var t=ctx.currentTime;if(f)osc.frequency.setTargetAtTime(f,t,.015);amp.gain.cancelScheduledValues(t);amp.gain.setTargetAtTime(on?.28:0,t,on?.03:.06)};
+
+  // la onda: muchas líneas que bajan por la pantalla; más aguda = más vueltas y más rápida
+  var cv=$("wave"),g2=cv.getContext("2d"),W=0,H=0,DPR=Math.min(2,window.devicePixelRatio||1),phase=0,shown=.5,energy=0,last=performance.now(),
+    scroll=0,scrollShown=0;  // la onda sigue al dedo
+  var size=function(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR};
+  var view=.5;  // el tono que dibuja la onda (0..1)
+  var draw=function(now){var dt=Math.min(50,Math.max(0,now-last))/1000;last=now;if(!W)size();
+    shown+=(view-shown)*Math.min(1,dt*10);scrollShown+=(scroll-scrollShown)*Math.min(1,dt*14);energy+=((sounding?1:.35)-energy)*Math.min(1,dt*4);
+    var k=.006+shown*.05;phase+=dt*(1.2+shown*5);
+    g2.setTransform(DPR,0,0,DPR,0,0);g2.clearRect(0,0,W,H);g2.globalCompositeOperation="lighter";
+    var cx=W/2,L=18,amp0=Math.min(W*.2,130)*(.45+.55*energy);
+    for(var l=0;l<L;l++){var f=l/(L-1);g2.beginPath();
+      for(var y=-10;y<=H+10;y+=4){var yy=y+scrollShown,env=.55+.45*Math.sin(yy*.0045-phase*.35+f*1.6);
+        var x=cx+amp0*env*(.25+.75*f)*Math.sin(yy*k-phase*2+f*.9)+Math.sin(yy*k*.5+phase+f*3)*6*energy;
+        if(y<=-10)g2.moveTo(x,y);else g2.lineTo(x,y)}
+      var hue=170+f*110;g2.strokeStyle="hsla("+hue+",90%,"+(55+15*energy)+"%,"+(.12+.28*(l%4===0?1:.4))+")";
+      g2.lineWidth=l%4===0?1.6:1;g2.shadowColor="hsla("+hue+",90%,60%,.9)";g2.shadowBlur=l%4===0?14:0;g2.stroke()}
+  };
+  var frame=function(now){draw(now);requestAnimationFrame(frame)};
+  window.addEventListener("resize",size);requestAnimationFrame(frame);
+
+  var pos=.5,dragging=false,lastY=0,btnMode="",timer=null;
   var knob=$("knob");
-  var setPos=function(p){pos=Math.max(0,Math.min(1,p));var h=knob.clientHeight||400;
-    $("cap").style.top=Math.round((1-pos)*(h-60)+30)+"px";knob.style.setProperty("--h",Math.round(260-pos*230));
-    $("hz").textContent=Math.round(hzOf(pos))+" Hz";if(dragging)level(true,hzOf(pos))};
-  // se arrastra en cualquier parte: hacia arriba sube el tono, hacia abajo lo baja (todo el alto = todo el rango)
-  knob.addEventListener("pointerdown",function(e){if(btnMode!=="guess")return;e.preventDefault();dragging=true;lastA=e.clientY;knob.setPointerCapture(e.pointerId);level(true,hzOf(pos))});
-  knob.addEventListener("pointermove",function(e){if(!dragging)return;e.preventDefault();var d=lastA-e.clientY;lastA=e.clientY;
-    var before=Math.round(pos*60);setPos(pos+d/(knob.clientHeight||400));if(Math.round(pos*60)!==before)haptic()});
+  var setPos=function(p){pos=Math.max(0,Math.min(1,p));view=pos;if(dragging)level(true,hzOf(pos))};
+  knob.addEventListener("pointerdown",function(e){if(btnMode!=="guess")return;e.preventDefault();dragging=true;lastY=e.clientY;knob.setPointerCapture(e.pointerId);level(true,hzOf(pos))});
+  knob.addEventListener("pointermove",function(e){if(!dragging)return;e.preventDefault();var d=lastY-e.clientY;lastY=e.clientY;
+    scroll+=d;var before=Math.round(pos*60);setPos(pos+d/(knob.clientHeight||600)*1.1);if(Math.round(pos*60)!==before)haptic()});
   var stop=function(){if(dragging){dragging=false;level(false)}};
   knob.addEventListener("pointerup",stop);knob.addEventListener("pointercancel",stop);
-  var listen=function(){var i=S.r;$("tround").textContent="Tono "+(i+1)+" de "+T.length;$("tscore").textContent=total().toFixed(2);
-    $("tphase").parentNode.style.justifyContent="";$("tphase").textContent="Escucha…";$("tsub").textContent="memoriza este tono";$("ear").style.display="";$("ear").classList.add("on");
-    knob.style.display="none";$("tres").style.display="none";$("tbtn").style.visibility="hidden";btnMode="";
-    setTimeout(function(){level(true,T[i]);setTimeout(function(){level(false);$("ear").classList.remove("on");setTimeout(guess,500)},2600)},700)};
-  var guess=function(){$("tphase").textContent="Ahora encuéntralo";$("tsub").textContent="desliza hacia arriba o abajo (suena mientras lo mueves)";
-    $("ear").style.display="none";knob.style.display="";btnMode="guess";$("tphase").parentNode.style.justifyContent="flex-start";
-    var start=Math.random();var tp=Math.log(T[S.r]/LO)/Math.log(HI/LO);if(Math.abs(start-tp)<.15)start=(tp+.5)%1;setPos(start);
+  var big=function(n,label){$("tnum").textContent=n;$("tlabel").textContent=label};
+  var listen=function(){var i=S.r;$("tround").textContent=(i+1)+" / "+T.length;btnMode="";
+    $("tres").style.display="none";$("tbtn").style.visibility="hidden";$("tsub").textContent="🎧 escucha y memoriza";
+    view=posOf(T[i]);var left=3;big(left,"segundos para memorizar");
+    setTimeout(function(){level(true,T[i]);clearInterval(timer);
+      timer=setInterval(function(){left--;if(left>0){big(left,"segundos para memorizar");haptic()}else{clearInterval(timer);level(false);guess()}},1000)},600)};
+  var guess=function(){btnMode="guess";big("↕","encuéntralo");
+    $("tsub").textContent="desliza arriba (agudo) o abajo (grave) · suena mientras lo mueves";
+    var start=Math.random();var tp=posOf(T[S.r]);if(Math.abs(start-tp)<.15)start=(tp+.5)%1;setPos(start);
     $("tbtn").textContent="Listo";$("tbtn").style.visibility="visible"};
   var reveal=function(){var i=S.r,g=Math.round(hzOf(pos)*100)/100,p=pts(T[i],g);S.g[i]=g;S.r=i+1;persist();btnMode="next";
-    var c=Math.round(1200*Math.log2(g/T[i]));$("tphase").innerHTML='<span class="spark grad">+'+p.toFixed(2)+"</span>";
-    $("tsub").textContent=Math.abs(c)<15?"¡Clavado! 🎯":Math.abs(c)<60?"Muy cerca 👌":(c>0?"Te pasaste un poco ⬆️":"Te quedaste corto ⬇️")+" ("+(c>0?"+":"")+c+" cents)";
-    haptic(p>=7?"ok":"bad");knob.style.display="none";$("tphase").parentNode.style.justifyContent="";$("tres").style.display="";
-    $("rt").textContent=Math.round(T[i])+" Hz";$("rg").textContent=Math.round(g)+" Hz";$("rp").textContent=p.toFixed(2);
-    $("tscore").textContent=total().toFixed(2);
-    level(true,T[i]);setTimeout(function(){level(true,g)},700);setTimeout(function(){level(false)},1400);
-    $("tbtn").textContent=S.r<T.length?"Siguiente tono":"Ver mi resultado"};
+    var c=Math.round(1200*Math.log2(g/T[i]));big("+"+p.toFixed(1),"puntos · total "+total().toFixed(2));
+    $("tsub").textContent=Math.abs(c)<15?"¡Clavado! 🎯":Math.abs(c)<60?"Muy cerca 👌":(c>0?"Te pasaste ⬆️":"Te quedaste corto ⬇️")+" ("+(c>0?"+":"")+c+" cents)";
+    haptic(p>=7?"ok":"bad");$("tres").style.display="";$("rt").textContent=Math.round(T[i])+" Hz";$("rg").textContent=Math.round(g)+" Hz";
+    view=posOf(T[i]);level(true,T[i]);setTimeout(function(){view=pos;level(true,g)},800);setTimeout(function(){level(false)},1600);
+    $("tbtn").textContent=S.r<T.length?"Siguiente":"Ver mi resultado"};
   $("tbtn").onclick=function(){haptic();if(btnMode==="guess")reveal();else if(btnMode==="next"){if(S.r<T.length)listen();else done()}};
   var done=function(){S.done=true;S.ans=S.g;S.end=Date.now();persist();level(false);confetti();haptic("ok");endScreen()};
   var endScreen=function(){show("end");var sc=total();var t=performance.now();
@@ -240,7 +271,7 @@ if(D.k==="afinado"){
   $("send").onclick=function(){var data=JSON.stringify({d:D.d,t:(S.end||Date.now())-(S.t0||Date.now())||1,s:S.g});
     if(TG&&TG.sendData&&TG.platform&&TG.platform!=="unknown"){try{TG.sendData(data);return}catch(e){}}
     $("sendNote").textContent="Ábrelo desde el botón 🎮 Jugar de Telegram para que cuente."};
-  $("start").onclick=function(){unlock();haptic();if(!S.t0){S.t0=Date.now();persist()}show("tune");
+  $("start").onclick=function(){unlock();haptic();if(!S.t0){S.t0=Date.now();persist()}show("tune");size();energy=1;draw(performance.now());
     if(S.r>=T.length){done();return}listen()};
   if(S.done)endScreen();else if(S.r)$("start").textContent="Seguir con el tono "+(S.r+1)+" 🎧";
   return;
