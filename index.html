@@ -35,6 +35,7 @@ h1{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1.02;margin-
 .btn{appearance:none;border:0;border-radius:8px;padding:16px 22px;font:inherit;font-size:18px;font-weight:800;color:#fff;
  background:var(--accent);width:100%;max-width:360px}
 .btn:active{transform:scale(.97)}
+.cell.tip{box-shadow:inset 0 0 0 3px var(--gold)}
 .tool{appearance:none;border:0;background:var(--btn);color:#fff;font:inherit;font-weight:800;font-size:15px;border-radius:6px;padding:10px 16px}
 .tool:active{transform:scale(.95)}
 .bar{display:flex;align-items:stretch;gap:8px}
@@ -105,7 +106,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:9}
   <div class="bar"><div class="t" id="gname"><div class="logo" id="glogo">🧩</div><div><span id="gtitle">Reto</span><small id="gsub"></small></div></div><div class="clock" id="clock">0:00</div></div>
   <div class="wrapb"><div class="board" id="board"></div><div id="extra" style="width:100%;display:flex;justify-content:center"></div>
     <div class="hint" id="hint"></div></div>
-  <div class="tools"><button class="tool" id="undo">↶ Deshacer</button><button class="tool" id="clear">🗑️ Borrar todo</button></div>
+  <div class="tools"><button class="tool" id="undo">↶ Deshacer</button><button class="tool" id="clear">🗑️ Borrar todo</button><button class="tool" id="tip" style="display:none">💡 Pista +15s</button></div>
 </section>
 
 <section class="screen" id="tune" style="padding:0;background:#000">
@@ -354,13 +355,27 @@ function begin(){if(!S.t0){S.t0=Date.now();persist()}show("game");requestAnimati
 $("undo").onclick=function(){if(S.done||!undoStack.length)return;var h=undoStack.pop();if(D.k==="camino")S.p=h;else S.v=h;haptic();G.draw()};
 $("clear").onclick=function(){if(S.done)return;undoStack.push(D.k==="camino"?S.p.slice():S.v.slice());
   if(D.k==="camino")S.p=[S.p[0]];else if(D.k==="coronas")S.v=Array(NN).fill(0);else S.v=D.g.split("");haptic();G.draw()};
+// ---------- pistas: resuelven un trozo y suman 15 s al reloj ----------
+var SOL=D.s;
+if(SOL)$("tip").style.display="";
+function flash(list){list.forEach(function(i){cells[i].classList.add("tip")});setTimeout(function(){list.forEach(function(i){cells[i].classList.remove("tip")})},1200)}
+$("tip").onclick=function(){if(S.done||!SOL||!S.t0)return;var lit=[];
+  if(D.k==="binario"||D.k==="sudoku"){var wrong=[],empty=[];
+    S.v.forEach(function(v,i){if(v!==SOL[i])(v==="."?empty:wrong).push(i)});var pool=wrong.length?wrong:empty;if(!pool.length)return;
+    var i=pool[Math.floor(Math.random()*pool.length)];undoStack.push(S.v.slice());S.v[i]=SOL[i];lit=[i]}
+  else if(D.k==="coronas"){var rows=[];for(var r=0;r<N;r++){var ok=true;for(var c=0;c<N;c++){var j=r*N+c;if((S.v[j]===2)!==(SOL.indexOf(j)>=0))ok=false}if(!ok)rows.push(r)}
+    if(!rows.length)return;var r2=rows[Math.floor(Math.random()*rows.length)];undoStack.push(S.v.slice());
+    for(var c2=0;c2<N;c2++){var k=r2*N+c2;S.v[k]=SOL.indexOf(k)>=0?2:1;lit.push(k)}}
+  else if(D.k==="camino"){var n=0;while(n<S.p.length&&S.p[n]===SOL[n])n++;if(n>=SOL.length)return;
+    undoStack.push(S.p.slice());S.p=SOL.slice(0,n+1);lit=[SOL[n]]}
+  S.t0-=15000;S.h=(S.h||0)+1;persist();tick();haptic();G.draw();flash(lit);G.check()};
 function win(answer){S.done=true;S.end=Date.now();S.ans=answer;persist();clearInterval(ticking);tick();haptic("ok");
   board.classList.add("won");confetti();setTimeout(finish,1300)}
 function finish(){show("end");var ms=S.end-S.t0,t=performance.now();
   (function step(now){var p=Math.min(1,(now-t)/900);$("total").textContent=fmt(ms*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})(t);
   $("endEmoji").textContent=ms<60000?"⚡":ms<180000?"🏁":"🐢";
   $("endText").textContent=ms<60000?"¡Menos de un minuto! Eso huele a oro.":"Tu tiempo de hoy en "+K.name+"."}
-$("send").onclick=function(){var data=JSON.stringify({d:D.d,t:S.end-S.t0,s:S.ans});
+$("send").onclick=function(){var data=JSON.stringify({d:D.d,t:S.end-S.t0,s:S.ans,h:S.h||0});
   if(TG&&TG.sendData&&TG.platform&&TG.platform!=="unknown"){try{TG.sendData(data);return}catch(e){}}
   $("sendNote").textContent="Ábrelo desde el botón 🎮 Jugar de Telegram para que cuente."};
 $("start").onclick=function(){haptic();begin()};
